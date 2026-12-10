@@ -1334,6 +1334,3 @@ html.cajon-abierto .wa-flota { right: calc(32px + var(--ancho-scroll, 0px)); }
 }
 /* Tablet vertical: la franja es más ancha y baja; se encuadran las luces y las mesas. */
 @media (min-width: 640px) and (max-width: 899px) { .idioma-foto { background-position: 0 0, center 55%; } }
-/* Historia (pestaña): foto ancha de la terraza entre el texto y las tarjetas. */
-.bloque-foto-ancha { padding-top: 0; }
-.foto-ancha .ph { aspect-ratio: 16 / 9; border-radius: 28px; border: 1.5px solid var(--texto); }
