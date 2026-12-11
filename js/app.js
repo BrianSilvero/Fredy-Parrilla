@@ -1,4 +1,4 @@
-/* Lógica del Inicio: intro (logo → idioma → espátulas) y carrusel de platos. */
+/* Lógica del Inicio: intro (idioma → espátulas) y carrusel de platos. */
 'use strict';
 
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,7 +15,6 @@ function iniciarIntro() {
 
   const parametros = new URLSearchParams(location.search);
   const volver = Object.values(PAGINAS).includes(parametros.get('volver')) ? parametros.get('volver') : null;
-  const soloIdioma = parametros.has('idioma');
   const formulario = intro.querySelector('#form-idioma');
   const lista = intro.querySelector('#opciones-idioma');
   const fondo = [...document.body.children].filter((el) => el !== intro);
@@ -23,17 +22,15 @@ function iniciarIntro() {
   fondo.forEach((el) => { el.inert = true; });
   document.body.classList.add('intro-activa');
 
-  /* Filas del selector: radios nativos, así funcionan con teclado y lector. */
-  lista.replaceChildren(...IDIOMAS.map((i) => h('label', { class: 'opcion', lang: i.id },
-    h('input', { type: 'radio', name: 'idioma', value: i.id, checked: i.id === idioma() }),
-    bandera(i.bandera, 28, 19),
-    h('span', { class: 'opcion-cod' }, i.id.toUpperCase()),
-    h('span', { class: 'opcion-txt' }, h('span', { class: 'opcion-nom' }, i.nombre), h('span', { class: 'opcion-reg' }, i.region)),
-    h('span', { class: 'opcion-marca', 'aria-hidden': 'true' }, icono('check')))));
+  /* Las filas del selector ya vienen en el HTML (radios nativos), así la pantalla se ve sin esperar
+     al JavaScript; acá solo se marca el idioma sugerido. */
+  lista.querySelectorAll('input[name="idioma"]').forEach((radio) => { radio.checked = radio.value === idioma(); });
 
   const pintarSugerencia = () => {
     const movil = matchMedia('(pointer: coarse)').matches;
-    intro.querySelector('#intro-sugerido').textContent = t(movil ? 'intro.sugeridoMovil' : 'intro.sugerido');
+    const nota = intro.querySelector('#intro-sugerido');
+    nota.dataset.i18n = movil ? 'intro.sugeridoMovil' : 'intro.sugerido';
+    nota.textContent = t(nota.dataset.i18n);
   };
 
   lista.addEventListener('change', (e) => {
@@ -73,8 +70,8 @@ function iniciarIntro() {
     else terminar();
   });
 
-  if (soloIdioma) mostrarIdiomas();
-  else setTimeout(mostrarIdiomas, sinMovimiento() ? 300 : 1500);
+  /* La pantalla de idioma se muestra enseguida: no hay espera previa. */
+  mostrarIdiomas();
 }
 
 /* ---------- Carrusel de platos destacados ----------

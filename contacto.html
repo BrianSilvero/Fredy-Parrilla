@@ -14,11 +14,25 @@
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
-  <script src="js/arranque.js"></script>
+  <link rel="preload" href="fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- construir:css -->
+  <link rel="stylesheet" href="css/min/contacto.css" />
+  <!-- /construir -->
+  <!-- construir:arranque -->
+  <script>(function () {
+'use strict';
+var html = document.documentElement;
+var guardado = null;
+html.classList.add('js');
+try { guardado = JSON.parse(localStorage.getItem('fredy.idioma')); } catch (e) { guardado = null; }
+var valido = ['es', 'en', 'pt', 'fr'].indexOf(guardado) !== -1;
+if (valido) html.lang = guardado;
+var esInicio = !!document.currentScript && document.currentScript.hasAttribute('data-inicio');
+if (esInicio && (!valido || /[?&](idioma|intro)(=|&|$)/.test(location.search))) {
+html.classList.add('con-intro');
+}
+})();</script>
+  <!-- /construir -->
 </head>
 <body data-pagina="contacto">
   <a class="saltar" href="#contenido" data-i18n="a11y.saltar">Saltar al contenido</a>
@@ -65,11 +79,13 @@
 
   <div id="lugar-pie"></div>
 
-  <script src="js/data.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/icons.js"></script>
-  <script src="js/common.js"></script>
-  <script src="js/cart.js"></script>
-  <script src="js/contacto.js"></script>
+  <!-- construir:js data i18n icons common cart contacto -->
+  <script src="js/min/data.js"></script>
+  <script src="js/min/i18n.js"></script>
+  <script src="js/min/icons.js"></script>
+  <script src="js/min/common.js"></script>
+  <script src="js/min/cart.js"></script>
+  <script src="js/min/contacto.js"></script>
+  <!-- /construir -->
 </body>
 </html>

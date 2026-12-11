@@ -2,6 +2,17 @@
    Celular primero. Computadora desde 1180 px.
    Movimiento: solo transform y opacity, curvas propias y hover únicamente con mouse. */
 
+/* ---------- Tipografías (alojadas en el sitio) ----------
+   Archivos variables con solo los caracteres latinos (español, inglés, portugués y francés).
+   Las "fallback" ajustan Georgia y Arial al tamaño de las fuentes reales: mientras cargan,
+   el texto ocupa casi el mismo lugar y no se mueve al cambiar de fuente. */
+@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 500 700; font-display: swap; src: url('../fonts/cormorant-garamond.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-display: swap; src: url('../fonts/cormorant-garamond-italica.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('../fonts/dm-sans.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Cormorant fallback'; font-style: normal; src: local('Georgia'); size-adjust: 87.93%; ascent-override: 104.62%; descent-override: 32.98%; line-gap-override: 0%; }
+@font-face { font-family: 'Cormorant fallback'; font-style: italic; src: local('Georgia Italic'), local('Georgia-Italic'); size-adjust: 78.73%; ascent-override: 116.86%; descent-override: 36.84%; line-gap-override: 0%; }
+@font-face { font-family: 'DM Sans fallback'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'); size-adjust: 102.71%; ascent-override: 96.39%; descent-override: 30.18%; line-gap-override: 0%; }
+
 :root {
   --carbon: #171512;
   --carbon-nav: #0F0D0B;
@@ -22,8 +33,8 @@
   --linea-oscuro: #2E2A26;
   --verde: #1E7D47;
 
-  --serif: 'Cormorant Garamond', Georgia, serif;
-  --sans: 'DM Sans', system-ui, sans-serif;
+  --serif: 'Cormorant Garamond', 'Cormorant fallback', Georgia, serif;
+  --sans: 'DM Sans', 'DM Sans fallback', system-ui, sans-serif;
 
   --radio: 10px;
   --alto-cabecera: 108px;
@@ -56,7 +67,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body.intro-activa { overflow: hidden; }
+/* Con la intro abierta no hay barra de desplazamiento desde el primer cuadro: si se quitara después
+   (al arrancar el JavaScript), toda la página se correría de costado. */
+body.intro-activa, .con-intro body { overflow: hidden; }
 
 main:focus { outline: none; }
 img, svg { display: block; }
@@ -356,11 +369,11 @@ i { font-style: normal; }
 .hero-foto { display: none; }
 .hero-btn { width: 100%; justify-content: center; padding: 0 26px; background: rgba(255, 255, 255, 0.04); color: var(--blanco); border: 1px solid rgba(243, 236, 224, 0.55); }
 .hero-btn .ar { display: none; }
-/* Fondo real: el exterior de Fredy de noche, oscurecido para que el texto se lea. */
-.hero.hero-con-foto {
-  background: linear-gradient(0deg, rgba(14, 10, 7, 0.96) 0%, rgba(14, 10, 7, 0.62) 55%, rgba(14, 10, 7, 0.4) 100%),
-    url('../img/galeria/exterior.jpg') center 40% / cover no-repeat, #0E0A07;
-}
+/* Fondo real: el exterior de Fredy de noche, oscurecido para que el texto se lea.
+   La foto es un <img> (no un fondo CSS) para que el navegador la pida apenas lee el HTML. */
+.hero.hero-con-foto { isolation: isolate; background: #0E0A07; }
+.hero-con-foto::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(14, 10, 7, 0.96) 0%, rgba(14, 10, 7, 0.62) 55%, rgba(14, 10, 7, 0.4) 100%); }
+.foto-fondo { position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
 /* Polaroid: marco blanco con más borde abajo, apenas inclinado. */
 .polaroid {
   width: min(100%, 440px); margin: 0; padding: 14px 14px 62px;
@@ -869,21 +882,15 @@ html.cajon-abierto .wa-flota { right: calc(32px + var(--ancho-scroll, 0px)); }
 }
 .intro.saliendo { opacity: 0; pointer-events: none; }
 
-.intro-carga, .intro-salida {
+.intro-salida {
   position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
   background: var(--carbon); opacity: 0; visibility: hidden;
   transition: opacity 420ms ease, visibility 0s linear 420ms;
 }
-.intro[data-etapa='carga'] .intro-carga, .intro[data-etapa='salida'] .intro-salida { opacity: 1; visibility: visible; transition-delay: 0s; }
+.intro[data-etapa='salida'] .intro-salida { opacity: 1; visibility: visible; transition-delay: 0s; }
 .intro-salida { z-index: 3; }
-.intro-carga { z-index: 2; }
 
-.logo-aro { position: relative; display: flex; align-items: center; justify-content: center; width: 172px; height: 172px; }
-.logo-aro img { animation: logo-entra 900ms var(--ease-out) both; }
-.aro { position: absolute; inset: 0; transform: rotate(-90deg); }
-.aro circle { fill: none; stroke: var(--dorado); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 522; stroke-dashoffset: 522; animation: aro-traza 1250ms var(--ease-in-out) 100ms forwards; }
 @keyframes logo-entra { from { opacity: 0; transform: scale(0.94); filter: blur(4px); } }
-@keyframes aro-traza { to { stroke-dashoffset: 0; } }
 
 /* Espátulas detrás del logo, como los cubiertos del cartel: una a cada lado, inclinadas hacia
    afuera; la paleta asoma arriba y la punta del mango abajo. Todo es proporcional al logo. */
@@ -931,10 +938,9 @@ html.cajon-abierto .wa-flota { right: calc(32px + var(--ancho-scroll, 0px)); }
 .idioma-lema { display: none; font: 700 11px var(--sans); letter-spacing: 0.2em; text-transform: uppercase; }
 .idioma-tag { position: absolute; top: 18px; right: 18px; }
 /* Fondo real: el exterior de Fredy de noche, oscurecido arriba (logo) y abajo (título). */
-.idioma-foto {
-  background: linear-gradient(0deg, rgba(14, 10, 7, 0.94) 0%, rgba(14, 10, 7, 0.55) 45%, rgba(14, 10, 7, 0.45) 75%, rgba(14, 10, 7, 0.75) 100%),
-    url('../img/galeria/exterior.jpg') center 80% / cover no-repeat, #0E0A07;
-}
+.idioma-foto { isolation: isolate; background: #0E0A07; }
+.idioma-foto::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(14, 10, 7, 0.94) 0%, rgba(14, 10, 7, 0.55) 45%, rgba(14, 10, 7, 0.45) 75%, rgba(14, 10, 7, 0.75) 100%); }
+.idioma-foto .foto-fondo { object-position: center 80%; }
 .idioma-txt { display: flex; flex-direction: column; gap: 10px; }
 .idioma-t { font: 500 38px/1.05 var(--serif); }
 .idioma-b { font-size: 15px; font-weight: 500; }
@@ -984,7 +990,7 @@ html.cajon-abierto .wa-flota { right: calc(32px + var(--ancho-scroll, 0px)); }
 }
 
 /* Entrada de la pantalla de idiomas, con cascada corta. */
-.intro[data-etapa='idioma'] .idioma-foto > *,
+.intro[data-etapa='idioma'] .idioma-foto > :not(.foto-fondo),
 .intro[data-etapa='idioma'] .idioma-form > * { animation: sube 460ms var(--ease-out) both; }
 .intro[data-etapa='idioma'] .idioma-form > :nth-child(2) { animation-delay: 40ms; }
 .intro[data-etapa='idioma'] .idioma-form > :nth-child(3) { animation-delay: 80ms; }
@@ -1158,7 +1164,8 @@ html.cajon-abierto .wa-flota { right: calc(32px + var(--ancho-scroll, 0px)); }
   .hero-p { max-width: 520px; font-size: 19px; line-height: 1.65; }
   .hero-foto { display: flex; min-height: 520px; }
   .hero-foto .ph { flex: 1; }
-  .hero.hero-con-foto { background: linear-gradient(90deg, rgba(14, 10, 7, 0.94) 0%, rgba(14, 10, 7, 0.72) 45%, rgba(14, 10, 7, 0.35) 100%), url('../img/galeria/exterior.jpg') center / cover no-repeat, #0E0A07; }
+  .hero-con-foto::before { background: linear-gradient(90deg, rgba(14, 10, 7, 0.94) 0%, rgba(14, 10, 7, 0.72) 45%, rgba(14, 10, 7, 0.35) 100%); }
+  .hero-con-foto .foto-fondo { object-position: center; }
   .hero-foto:has(.polaroid) { align-items: center; justify-content: center; }
   .ph-marco { border-radius: 28px; border: 1px solid #4A4036; }
   .hero-btn { width: auto; justify-content: space-between; padding: 0 8px 0 26px; background: var(--dorado); color: var(--carbon); border: 0; }
@@ -1273,7 +1280,6 @@ html.cajon-abierto .wa-flota { right: calc(32px + var(--ancho-scroll, 0px)); }
   .fz-hang, .fz-cubierto, .fz-estado, .fz-dot, .fz-horario { animation: none; }
   .fz-tabla, .fz-cubierto, .ph::before, .pill .ar svg { transition: none; }
   .intro *, .intro *::before { animation: none !important; }
-  .aro circle { stroke-dashoffset: 0; }
   .esp { opacity: 1; }
   .barra-carga i { transform: scaleX(1); }
   .lmenu { animation: none; }
@@ -1326,11 +1332,11 @@ html.cajon-abierto .wa-flota { right: calc(32px + var(--ancho-scroll, 0px)); }
 /* Pantalla de idioma en tablet horizontal y computadora: encuadre corrido para que el cartel
    luminoso del local no quede detrás del título, y más oscuro del lado del texto. */
 @media (min-width: 900px) {
-  .idioma-foto {
+  .idioma-foto::before {
     background: linear-gradient(90deg, rgba(14, 10, 7, 0.55) 0%, rgba(14, 10, 7, 0.1) 70%),
-      linear-gradient(0deg, rgba(14, 10, 7, 0.94) 0%, rgba(14, 10, 7, 0.5) 50%, rgba(14, 10, 7, 0.35) 75%, rgba(14, 10, 7, 0.7) 100%),
-      url('../img/galeria/exterior.jpg') 68% center / cover no-repeat, #0E0A07;
+      linear-gradient(0deg, rgba(14, 10, 7, 0.94) 0%, rgba(14, 10, 7, 0.5) 50%, rgba(14, 10, 7, 0.35) 75%, rgba(14, 10, 7, 0.7) 100%);
   }
+  .idioma-foto .foto-fondo { object-position: 68% center; }
 }
 /* Tablet vertical: la franja es más ancha y baja; se encuadran las luces y las mesas. */
-@media (min-width: 640px) and (max-width: 899px) { .idioma-foto { background-position: 0 0, center 55%; } }
+@media (min-width: 640px) and (max-width: 899px) { .idioma-foto .foto-fondo { object-position: center 55%; } }

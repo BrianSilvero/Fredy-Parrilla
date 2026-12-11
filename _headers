@@ -4,4 +4,4 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-6XvdFenxXT1rmyoWzvCms2HzaLqr01Sp2LICNYFZCSU=' 'sha256-VojJ3JCcarcxg4+IjIiDszJfmnaRhS7uEN+4fo8rU5Q='; style-src 'self' 'sha256-5zCkyHl3xdwSTyAc2mZXRTifr4pfrksupootpmVUHzY='; font-src 'self'; img-src 'self' data:; frame-src https://www.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

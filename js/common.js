@@ -173,7 +173,7 @@ const ENLACES_MENU = [
   ['noches', 'nav.noches'], ['contacto', 'nav.contacto'],
 ];
 
-const logo = (ancho, alt = '') => h('img', { src: 'img/logo.png', alt, width: ancho, height: ancho, decoding: 'async' });
+const logo = (ancho, alt = '') => h('img', { src: 'img/logo.webp', alt, width: ancho, height: ancho, decoding: 'async' });
 
 function enlaceTexto(pagina, clave, extras = {}, antes = null) {
   const actual = document.body.dataset.pagina === pagina;
@@ -264,7 +264,8 @@ function montarEncabezado(destino) {
     else if (y < 8) cabecera.classList.remove('compacta');
   };
   window.addEventListener('scroll', alBajar, { passive: true });
-  alBajar();
+  /* Leer scrollY obliga a calcular el diseño: se hace en el próximo cuadro, no en medio del arranque. */
+  requestAnimationFrame(alBajar);
 }
 
 function montarBarraMovil() {
@@ -386,5 +387,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* En el Inicio con intro, el cartel se anima recién cuando termina la intro. */
   if (!document.documentElement.classList.contains('con-intro')) arrancarCarteles();
-  document.dispatchEvent(new CustomEvent('fredy:listo'));
+  /* Lo propio de cada página arranca en una tarea aparte: así no se suma todo en un solo bloqueo largo. */
+  setTimeout(() => document.dispatchEvent(new CustomEvent('fredy:listo')), 0);
 });
